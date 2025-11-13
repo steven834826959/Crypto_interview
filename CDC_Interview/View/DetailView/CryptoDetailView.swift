@@ -5,38 +5,49 @@ struct CryptoDetailView: View {
     private let formatter: CryptoFormatter = CryptoFormatter.shared
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text(priceItem.name)
-                .font(.largeTitle)
-                .fontWeight(.bold)
-                .padding(.horizontal)
-            
-            Divider()
-            
-            VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    Text("USD: $\(formatter.format(value: priceItem.usd))")
-                        .font(.body)
-                    Spacer()
-                }
-                .padding(.horizontal)
-                
-                // show EUR info if contained
-                if let eur = priceItem.eur {
-                    HStack {
-                        Text("EUR: \(formatter.format(value: eur))")
-                            .font(.body)
-                        Spacer()
+        ZStack {
+            // with background color to adapt for dart mode
+            Color(.systemBackground)
+                .ignoresSafeArea()
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: 24) {
+                    Text(priceItem.name)
+                        .font(.largeTitle)
+                        .fontWeight(.bold)
+                        .padding(.top, 24)
+
+                    VStack(spacing: 16) {
+                        priceRow(title: "USD", value: "$\(formatter.format(value: priceItem.usd))")
+
+                        if let eur = priceItem.eur {
+                            priceRow(title: "EUR", value: formatter.format(value: eur))
+                        }
                     }
-                    .padding(.horizontal)
+                    .padding()
+                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    
+                    Spacer(minLength: 0)
                 }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 32)
             }
-            .padding(.vertical)
-            
-            Spacer()
         }
         .navigationTitle(priceItem.name)
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    // enhance row view
+    private func priceRow(title: String, value: String) -> some View {
+        HStack {
+            Text("\(title):")
+                .font(.headline)
+            Spacer()
+            Text(value)
+                .font(.body)
+                .foregroundColor(.primary)
+        }
+        .padding(.vertical, 4)
     }
 }
 

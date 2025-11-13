@@ -6,21 +6,35 @@ struct CryptoListView: View {
     @FocusState private var isSearching: Bool
 
     var body: some View {
-        VStack {
-            if viewModel.isLoading {
-                // show loading view
-                ProgressView("Loading...")
-                    .padding(20)
-                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
-            } else {
-                searchBar
-                // content list view
-                List(viewModel.filteredItems) { priceItem in
-                    NavigationLink(destination: CryptoDetailView(priceItem: priceItem)) {
-                        ItemView(priceItem: priceItem)
+        ZStack {
+            // use a secondary background so grouped list corners are visible
+            Color(.secondarySystemBackground)
+                .ignoresSafeArea()
+
+            VStack {
+                if viewModel.isLoading {
+                    // show loading view
+                    ProgressView("Loading...")
+                        .padding(20)
+                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
+                    
+                } else {
+                    searchBar
+                    // content list view
+                    List {
+                        Section {
+                            ForEach(viewModel.filteredItems) { priceItem in
+                                NavigationLink(destination: CryptoDetailView(priceItem: priceItem)) {
+                                    ItemView(priceItem: priceItem)
+                                }
+                            }
+                        }
+                        .headerProminence(.increased)
                     }
+                    .listStyle(.insetGrouped)
+                    .scrollContentBackground(.hidden)
+                    .background(Color(.secondarySystemBackground))
                 }
-                .listStyle(.plain)
             }
         }
         .onlyOnceTask {
@@ -61,6 +75,11 @@ struct CryptoListView: View {
             .padding(.vertical, 8)
             .padding(.horizontal, 12)
             .background(Color(.systemGray6))
+            .overlay(
+                // add stroke border
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(Color(.tertiaryLabel), lineWidth: 0.8)
+            )
             .cornerRadius(12)
 
             // add cancel Button
