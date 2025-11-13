@@ -9,17 +9,29 @@ typealias SettingViewController = UIHostingController<SettingView>
 
 struct SettingView: View {
     @StateObject var viewModel: SettingModel = .init()
+    
     var body: some View {
-        VStack {
-            Toggle("Support EUR", isOn: $viewModel.supportEUR)
+        Form {
+            Section(header: Text("Feature Flags")) {
+                Toggle(isOn: $viewModel.supportEUR) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Support EUR Pricing")
+                        Text("Turn on to show EUR & USD prices.")
+                            .font(.footnote)
+                            .foregroundColor(.secondary)
+                    }
+                }
+            }
         }
+        .navigationTitle("Settings")
     }
+    
 }
 
 class SettingModel: ObservableObject {
     @Published var supportEUR: Bool = false {
         didSet {
-            featureFlagProvider.update(falg: .supportEUR, newValue: supportEUR)
+            featureFlagProvider.update(flag: .supportEUR, newValue: supportEUR)
         }
     }
     
@@ -27,7 +39,7 @@ class SettingModel: ObservableObject {
     
     init() {
         self.featureFlagProvider = Dependency.shared.resolve(FeatureFlagProvider.self)!
-        self.supportEUR = self.featureFlagProvider.getValue(falg: .supportEUR)
+        self.supportEUR = self.featureFlagProvider.getValue(flag: .supportEUR)
     }
 }
 
