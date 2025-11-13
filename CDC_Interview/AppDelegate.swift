@@ -18,6 +18,14 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             return FeatureFlagProvider()
         }
         
+        // both the list and the details can obtain the same use case through dependency injection (makes it easier to replace dependencies in unit tests).
+        Dependency.shared.register(CryptoPriceUseCase.self) { resolver in
+            let usdUseCase = resolver.resolve(USDPriceUseCase.self)!
+            let allUseCase = resolver.resolve(AllPriceUseCase.self)!
+            let featureFlagProvider = resolver.resolve(FeatureFlagProvider.self)!
+            return CryptoPriceUseCase(usdPriceUseCase: usdUseCase, allPriceUseCase: allUseCase, featureFlagProvider: featureFlagProvider)
+        }
+        
         return true
     }
 
