@@ -11,22 +11,26 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let windowScene = (scene as? UIWindowScene) else { return }
         
         let window = UIWindow(windowScene: windowScene)
-        let tabViewController = UITabBarController.init()
-        
-        let cryptoListView = CryptoListView()
-        let view = UIHostingController(rootView: cryptoListView)
-        view.title = "Price List"
-        
-        let setting = SettingViewController(rootView: SettingView(viewModel: .init()))
-        setting.title = "Settings"
-        
-        tabViewController.viewControllers = [
-            UINavigationController(rootViewController: view),
-            UINavigationController(rootViewController: setting)
-        ]
-        window.rootViewController = tabViewController
-        
+        let tabViewController = UITabBarController()
+        configureAppearance()
 
+        let listHost = UIHostingController(rootView: CryptoListView())
+        let settingsHost = SettingViewController(rootView: SettingView(viewModel: .init()))
+
+        tabViewController.viewControllers = [
+            buildTabNavigationController(
+                root: listHost,
+                title: "Prices",
+                systemImage: "bitcoinsign.circle"
+            ),
+            buildTabNavigationController(
+                root: settingsHost,
+                title: "Settings",
+                systemImage: "gearshape"
+            )
+        ]
+
+        window.rootViewController = tabViewController
         self.window = window
         window.makeKeyAndVisible()
     }
@@ -58,5 +62,31 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // Use this method to save data, release shared resources, and store enough scene-specific state information
         // to restore the scene back to its current state.
     }
+
+    
+
+    private func configureAppearance() {
+        let appearance = UITabBarAppearance()
+        appearance.configureWithDefaultBackground()
+        UITabBar.appearance().standardAppearance = appearance
+        if #available(iOS 15.0, *) {
+            UITabBar.appearance().scrollEdgeAppearance = appearance
+        }
+    }
 }
 
+// MARK: handle each navigation controller created
+extension SceneDelegate {
+    // create Navigation controller
+    private func buildTabNavigationController(root: UIViewController, title: String, systemImage: String) -> UINavigationController {
+        root.navigationItem.largeTitleDisplayMode = .automatic
+        let navigationController = UINavigationController(rootViewController: root)
+        navigationController.navigationBar.prefersLargeTitles = true
+        navigationController.tabBarItem = UITabBarItem(
+            title: title,
+            image: UIImage(systemName: systemImage),
+            tag: 0 // set tag for standard
+        )
+        return navigationController
+    }
+}
