@@ -3,7 +3,7 @@ import RxSwift
 
 struct CryptoListView: View {
     @StateObject private var viewModel = ListViewModel()
-    @State private var hasLoadedData: Bool = false
+    @FocusState private var isSearching: Bool
 
     var body: some View {
         VStack {
@@ -13,9 +13,8 @@ struct CryptoListView: View {
                     .padding(20)
                     .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
             } else {
-                TextField("Search for a token", text: $viewModel.searchText)
-                    .padding(8)
-                    .textFieldStyle(RoundedBorderTextFieldStyle())
+                searchBar
+                // content list view
                 List(viewModel.filteredItems) { priceItem in
                     NavigationLink(destination: CryptoDetailView(priceItem: priceItem)) {
                         ItemView(priceItem: priceItem)
@@ -33,6 +32,56 @@ struct CryptoListView: View {
             }
         }
         .navigationTitle("Price List")
+    }
+
+    // Search view
+    private var searchBar: some View {
+        HStack(spacing: 8) {
+            HStack(spacing: 6) {
+                // add icon
+                Image(systemName: "magnifyingglass")
+                    .foregroundColor(.secondary)
+
+                TextField("Search for a token", text: $viewModel.searchText)
+                    .focused($isSearching)
+                    .submitLabel(.search)
+                    .textInputAutocapitalization(.never)
+                    .disableAutocorrection(true)
+
+                
+                if !viewModel.searchText.isEmpty {
+                    Button {
+                        viewModel.searchText = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundColor(.secondary)
+                    }
+                }
+            }
+            .padding(.vertical, 8)
+            .padding(.horizontal, 12)
+            .background(Color(.systemGray6))
+            .cornerRadius(12)
+
+            // add cancel Button
+            if isSearching || !viewModel.searchText.isEmpty {
+                Button("Cancel") {
+                    withAnimation {
+                        viewModel.searchText = ""
+                        isSearching = false
+                    }
+                    hideKeyboard()
+                }
+                .transition(.move(edge: .trailing).combined(with: .opacity))
+            }
+        }
+        .padding(.horizontal)
+    }
+    
+    private func hideKeyboard() {
+    #if canImport(UIKit) // now only for iOS, later will enable for watchOS
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    #endif
     }
 }
 
@@ -146,7 +195,6 @@ extension View {
         self.modifier(OnlyOnceTaskModifier(action: action))
     }
 }
-
 
 #Preview {
     CryptoListView()
